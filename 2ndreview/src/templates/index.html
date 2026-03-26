@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Proctoring Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background-color: #333;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+        .video-container {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .video-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            border: 2px solid #ddd;
+        }
+        .info-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .stat-box {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #007bff;
+        }
+        .stat-box.danger {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+        .stat-box h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #555;
+        }
+        .stat-box .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        .stat-box .value.danger {
+            color: #dc3545;
+        }
+        ul.alert-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        ul.alert-list li {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            color: #d9534f;
+            font-weight: bold;
+        }
+        ul.alert-list li:last-child {
+            border-bottom: none;
+        }
+        .btn-end {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .btn-end:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>AI Exam Proctoring Session</h2>
+            <div>
+                <button class="btn-end" onclick="endSession()">End Session</button>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Video Feed -->
+            <div class="video-container">
+                <h3>Live Camera Feed</h3>
+                <img src="/video_feed" alt="Video Feed Loading..." id="videoFeed">
+            </div>
+
+            <!-- Stats and Alerts -->
+            <div class="info-panel">
+                <div class="stat-box" id="violationBox">
+                    <h3>Violations Remaining</h3>
+                    <div class="value" id="violationsRemaining">--</div>
+                </div>
+
+                <div class="stat-box">
+                    <h3>Session Status</h3>
+                    <div class="value" id="sessionStatus" style="color: #28a745;">Active</div>
+                </div>
+
+                <div class="stat-box">
+                    <h3>Recent Alerts</h3>
+                    <ul class="alert-list" id="alertsList">
+                        <li>Waiting for alerts...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateStats() {
+            fetch('/api/stats')
+                .then(response => response.json())
+                .then(data => {
+                    const remaining = data.max_violations - data.total_violations;
+                    const vBox = document.getElementById('violationsRemaining');
+                    vBox.innerText = Math.max(0, remaining);
+                    
+                    if (remaining <= 2) {
+                        document.getElementById('violationBox').classList.add('danger');
+                        vBox.classList.add('danger');
+                    }
+
+                    if (data.session_ended) {
+                        document.getElementById('sessionStatus').innerText = 'Ended / Terminated';
+                        document.getElementById('sessionStatus').style.color = '#dc3545';
+                        document.getElementById('videoFeed').src = ''; // Stop trying to load video
+                        alert('Session has ended due to maximum violations or user request.');
+                    }
+                });
+
+            fetch('/api/alerts')
+                .then(response => response.json())
+                .then(alerts => {
+                    const list = document.getElementById('alertsList');
+                    if (alerts.length > 0) {
+                        list.innerHTML = alerts.map(a => `<li>${a}</li>`).join('');
+                    }
+                });
+        }
+
+        function endSession() {
+            if (confirm("Are you sure you want to end the proctoring session?")) {
+                fetch('/api/end_session', { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert("Session ended. Report generated.");
+                        window.location.reload();
+                    });
+            }
+        }
+
+        // Poll for updates every second
+        setInterval(updateStats, 1000);
+        updateStats(); // initial call
+    </script>
+</body>
+</html>

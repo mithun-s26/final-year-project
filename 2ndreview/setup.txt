@@ -1,0 +1,25 @@
+# SetUp
+1. Prerequisites
+    # Important while downloading ensure to click (add path python 3.10 to PATH) 
+    1.1 Download python 3.10 version (https://www.python.org/downloads/release/python-3100/) 
+
+    # Required for PDF report generation.
+    2.2 Download wkhtmltopdf (https://wkhtmltopdf.org/downloads.html)  # windows 64-bit 
+
+2. Installation Steps
+
+    2.1 Extract the zip file.
+    2.2 open the extracted folder in vs code
+    2.3 copy the path of extracted folder and open terminal and navigate to the project directory
+        cd "path of the folder" eg: cd "E:\KC\Projects\Monitoring_system\"
+    2.4 Install uv package manager
+        pip install uv
+    2.5 Create virtual environment using Python 3.10
+        uv venv --python 3.10 # only works if you installed python 3.10
+    2.6 Install project dependencies
+        uv sync
+
+3. Execution
+    3.1 Run the application
+        uv run app.py
+

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Proctoring System</title>
+<style>
+body {
+    margin:0;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    font-family:Segoe UI, sans-serif;
+    color:white;
+}
+
+.header {
+    text-align:center;
+    padding:20px;
+    font-size:28px;
+    font-weight:600;
+    letter-spacing:1px;
+}
+
+.container {
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:30px;
+    gap:40px;
+}
+
+.video-box {
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 0 25px rgba(0,0,0,0.6);
+}
+
+.stats {
+    width:300px;
+}
+
+.card {
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(8px);
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+    transition:0.3s;
+}
+
+.card:hover {
+    transform:scale(1.03);
+}
+
+.card span {
+    float:right;
+    font-weight:bold;
+}
+
+.status-monitor {
+    color:#00ffae;
+}
+
+.status-alert {
+    color:#ff4d4d;
+}
+
+.alert-box {
+    background:#ff4d4d;
+    padding:12px;
+    border-radius:10px;
+    text-align:center;
+    font-weight:bold;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    Proctoring System
+</div>
+
+<div class="container">
+    <div class="video-box">
+        <img src="/video" width="640">
+    </div>
+
+    <div class="stats">
+        <div class="card">
+            No Face
+            <span id="face">0</span>
+        </div>
+
+        <div class="card">
+            Multiple Face
+            <span id="multi">0</span>
+        </div>
+
+        <div class="card">
+            Gaze Violations
+            <span id="gaze">0</span>
+        </div>
+
+        <div class="card">
+            Phone
+            <span id="phone">No</span>
+        </div>
+
+        <div class="card">
+            Status
+            <span id="status" class="status-monitor">Monitoring</span>
+        </div>
+
+        <div id="alert"></div>
+    </div>
+</div>
+
+<script>
+
+function fetchStatus() {
+    fetch('/status')
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById('face').innerText = data.face_violations;
+        document.getElementById('multi').innerText = data.multi_face_violations;
+        document.getElementById('gaze').innerText = data.gaze_total;
+        document.getElementById('phone').innerText = data.phone_detected ? "YES" : "No";
+
+        const statusEl = document.getElementById('status');
+        statusEl.innerText = data.status;
+
+        if(data.status !== "Monitoring"){
+            statusEl.className = "status-alert";
+            document.getElementById('alert').innerHTML =
+                "<div class='alert-box'>" + data.status + "</div>";
+        }
+    });
+}
+
+setInterval(fetchStatus,500);
+
+// -------- STRICT CONTROLS --------
+window.onload = () => document.documentElement.requestFullscreen();
+
+document.addEventListener("fullscreenchange", function() {
+    if (!document.fullscreenElement) {
+        fetch('/terminate_fullscreen');
+        alert("Exam Terminated: Fullscreen Exit");
+    }
+});
+
+document.addEventListener("visibilitychange", function() {
+    if (document.hidden) {
+        fetch('/terminate_tab');
+        alert("Exam Terminated: Tab Switch");
+    }
+});
+
+window.addEventListener("blur", function() {
+    fetch('/warning_blur');
+});
+
+document.addEventListener("contextmenu", e => e.preventDefault());
+
+document.addEventListener("keydown", function(e){
+    if(e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I")){
+        e.preventDefault();
+    }
+});
+
+</script>
+
+</body>
+</html>

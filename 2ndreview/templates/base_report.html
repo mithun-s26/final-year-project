@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Integrity Report — {{ student.name }}</title>
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── Layout ───────────────────────────────────────────────────── */
+    .page { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+
+    /* ── Header ───────────────────────────────────────────────────── */
+    .report-header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 28px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .report-header .title-block h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+    .report-header .title-block p  { font-size: 12px; opacity: 0.75; margin-top: 4px; }
+    .verdict-badge {
+      background: {{ verdict_colour }};
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 8px 20px;
+      border-radius: 50px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    /* ── Info cards row ───────────────────────────────────────────── */
+    .info-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .card h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .info-table td { padding: 4px 0; vertical-align: top; }
+    .info-table td:first-child { color: #64748b; width: 110px; font-size: 12px; }
+    .info-table td:last-child  { font-weight: 600; font-size: 13px; }
+
+    /* ── Stat tiles ───────────────────────────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-tile {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      border-top: 4px solid #e2e8f0;
+    }
+    .stat-tile .value { font-size: 32px; font-weight: 800; line-height: 1; }
+    .stat-tile .label { font-size: 11px; color: #64748b; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ── Section wrapper ──────────────────────────────────────────── */
+    .section { margin-bottom: 20px; }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #475569;
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+
+    /* ── Charts ───────────────────────────────────────────────────── */
+    .chart-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      margin-bottom: 16px;
+    }
+    .chart-card img { width: 100%; height: auto; display: block; border-radius: 4px; }
+
+    /* ── Violation log ────────────────────────────────────────────── */
+    .violation-list { display: flex; flex-direction: column; gap: 10px; }
+    .violation-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      border-left: 5px solid #e2e8f0;
+    }
+    .violation-card .sev-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      margin-top: 4px; flex-shrink: 0;
+    }
+    .violation-card .v-body { flex: 1; }
+    .violation-card .v-type {
+      font-size: 14px; font-weight: 700; margin-bottom: 2px;
+    }
+    .violation-card .v-meta {
+      font-size: 12px; color: #64748b; display: flex; gap: 16px; flex-wrap: wrap;
+    }
+    .violation-card .v-meta span { display: flex; align-items: center; gap: 4px; }
+    .sev-badge {
+      display: inline-block;
+      font-size: 10px; font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      color: #fff;
+      letter-spacing: 0.4px;
+    }
+    .violation-screenshot {
+      max-width: 160px; border-radius: 6px;
+      border: 1px solid #e2e8f0; flex-shrink: 0;
+    }
+
+    /* ── No-violations state ──────────────────────────────────────── */
+    .empty-state {
+      text-align: center; padding: 40px 20px; color: #94a3b8;
+      background: #fff; border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .empty-state .icon { font-size: 40px; margin-bottom: 10px; }
+    .empty-state p { font-size: 15px; }
+
+    /* ── Footer ───────────────────────────────────────────────────── */
+    .report-footer {
+      text-align: center; margin-top: 32px;
+      font-size: 11px; color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Header ─────────────────────────────────────────────────── -->
+  <div class="report-header">
+    <div class="title-block">
+      <h1>Exam Integrity Report</h1>
+      <p>AI-Powered Proctoring System &nbsp;·&nbsp; Confidential</p>
+    </div>
+    <div class="verdict-badge">{{ verdict_label }}</div>
+  </div>
+
+  <!-- ── Student info + Session outcome ─────────────────────────── -->
+  <div class="info-row">
+    <div class="card">
+      <h3>Student Information</h3>
+      <table class="info-table">
+        <tr><td>Name</td>     <td>{{ student.name }}</td></tr>
+        <tr><td>Student ID</td><td>{{ student.id }}</td></tr>
+        <tr><td>Exam</td>     <td>{{ student.exam }}</td></tr>
+        <tr><td>Course</td>   <td>{{ student.course }}</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Session Details</h3>
+      <table class="info-table">
+        <tr><td>Report Date</td>  <td>{{ generated_at }}</td></tr>
+        <tr><td>Outcome</td>
+            <td><span class="sev-badge" style="background:{{ verdict_colour }}">{{ verdict_label }}</span></td></tr>
+        <tr><td>Violations</td>   <td>{{ stats.total }} recorded</td></tr>
+        <tr><td>Risk Score</td>
+            <td>{{ stats.severity_score }}
+              {% if stats.severity_score == 0 %}(No risk)
+              {% elif stats.severity_score <= 5 %}(Low risk)
+              {% elif stats.severity_score <= 10 %}(Moderate risk)
+              {% else %}(High risk){% endif %}
+            </td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Stat tiles ─────────────────────────────────────────────── -->
+  <div class="stats-row">
+    <div class="stat-tile" style="border-color:#2563eb;">
+      <div class="value" style="color:#2563eb;">{{ stats.total }}</div>
+      <div class="label">Total Violations</div>
+    </div>
+    <div class="stat-tile" style="border-color:#f97316;">
+      <div class="value" style="color:#f97316;">{{ stats.severity_score }}</div>
+      <div class="label">Severity Score</div>
+    </div>
+    <div class="stat-tile" style="border-color:#8b5cf6;">
+      <div class="value" style="color:#8b5cf6;">{{ stats.average_severity }}</div>
+      <div class="label">Avg Severity</div>
+    </div>
+    <div class="stat-tile" style="border-color:{{ verdict_colour }};">
+      <div class="value" style="color:{{ verdict_colour }}; font-size:18px; padding-top:6px;">
+        {{ verdict_label }}
+      </div>
+      <div class="label">Session Verdict</div>
+    </div>
+  </div>
+
+  <!-- ── Violation breakdown chart ──────────────────────────────── -->
+  {% if heatmap_uri %}
+  <div class="section">
+    <div class="section-title">Violation Frequency</div>
+    <div class="chart-card">
+      <img src="{{ heatmap_uri }}" alt="Violation frequency chart" />
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Timeline chart ─────────────────────────────────────────── -->
+  {% if timeline_uri %}
+  <div class="section">
+    <div class="section-title">Violation Timeline</div>
+    <div class="chart-card">
+      <img src="{{ timeline_uri }}" alt="Violation timeline chart" />
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Detailed violation log ─────────────────────────────────── -->
+  <div class="section">
+    <div class="section-title">Detailed Violation Log</div>
+
+    {% if violations %}
+    <div class="violation-list">
+      {% for v in violations %}
+      <div class="violation-card" style="border-left-color: {{ v.severity_colour }};">
+        <div class="sev-dot" style="background: {{ v.severity_colour }};"></div>
+        <div class="v-body">
+          <div class="v-type">{{ v.label }}</div>
+          <div class="v-meta">
+            <span>🕐 {{ v.time_display }}</span>
+            <span>
+              <span class="sev-badge" style="background:{{ v.severity_colour }};">
+                {{ v.severity_label }}
+              </span>
+            </span>
+            <span style="color:#94a3b8;">Severity {{ v.severity }}/5</span>
+          </div>
+        </div>
+        {% if v.metadata and v.metadata.get('image_path') %}
+        <img class="violation-screenshot"
+             src="{{ v.metadata.image_path }}"
+             alt="Violation screenshot" />
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">✅</div>
+      <p>No violations were recorded during this session.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Footer ─────────────────────────────────────────────────── -->
+  <div class="report-footer">
+    Generated by AI Proctoring System &nbsp;·&nbsp; {{ generated_at }}
+    &nbsp;·&nbsp; This report is confidential and intended for authorised personnel only.
+  </div>
+
+</div>
+</body>
+</html>

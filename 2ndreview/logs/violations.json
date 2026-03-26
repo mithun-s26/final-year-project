@@ -1,0 +1,69 @@
+[
+  {
+    "type": "GAZE_AWAY",
+    "timestamp": "20260326_232008_814166",
+    "metadata": {
+      "cooldown_interval": 1,
+      "frame": {
+        "face_present": true,
+        "gaze_direction": "Left",
+        "eye_ratio": 0.2528205924685676,
+        "multiple_faces": false,
+        "objects_detected": false,
+        "timestamp": "2026-03-26 23:20:07"
+      }
+    }
+  },
+  {
+    "type": "GAZE_AWAY",
+    "timestamp": "20260326_232009_979429",
+    "metadata": {
+      "cooldown_interval": 1,
+      "frame": {
+        "face_present": true,
+        "gaze_direction": "Left",
+        "eye_ratio": 0.21519284476419107,
+        "multiple_faces": false,
+        "objects_detected": false,
+        "timestamp": "2026-03-26 23:20:08"
+      }
+    }
+  },
+  {
+    "type": "GAZE_AWAY",
+    "timestamp": "20260326_232011_130244",
+    "metadata": {
+      "cooldown_interval": 1,
+      "frame": {
+        "face_present": true,
+        "gaze_direction": "Left",
+        "eye_ratio": 0.22812149928631054,
+        "multiple_faces": false,
+        "objects_detected": false,
+        "timestamp": "2026-03-26 23:20:10"
+      }
+    }
+  },
+  {
+    "type": "GAZE_AWAY",
+    "timestamp": "20260326_232012_266771",
+    "metadata": {
+      "cooldown_interval": 1,
+      "frame": {
+        "face_present": true,
+        "gaze_direction": "Left",
+        "eye_ratio": 0.2286000332591333,
+        "multiple_faces": false,
+        "objects_detected": false,
+        "timestamp": "2026-03-26 23:20:11"
+      }
+    }
+  },
+  {
+    "type": "VOICE_DETECTED",
+    "timestamp": "20260326_232025_389523",
+    "metadata": {
+      "info": "Audio detected violation"
+    }
+  }
+]

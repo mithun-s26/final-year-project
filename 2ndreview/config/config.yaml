@@ -1,0 +1,73 @@
+video:
+  source: 0
+  fps: 30
+  resolution: [640, 480]
+  recording_path: recordings
+
+logging:
+  log_path: logs/alerts.log
+  max_violations: 5
+  alert_cooldown: 1
+  grace_period: 0
+  log_dir: logs
+  alert_system:
+    alert_volume: 0.8
+
+global:
+  output_path: logs
+
+screen:
+  recording: false
+  fps: 10
+  monitor_index: 0
+
+audio:
+  enabled: true
+  sample_rate: 16000
+  chunk_size: 1024
+  silence_threshold: 100
+
+detection:
+  audio_monitoring:
+    enabled: true
+    sample_rate: 16000
+    chunk_duration: 3
+    energy_threshold: 0.00048
+    peak_threshold: 0.6
+    voice_cooldown_sec: 1.0
+    whisper_enabled: true
+    whisper_model: base
+  eye_tracking:
+    enabled: true
+  eyes:
+    left_eye_indices: [33, 160, 158, 133, 153, 144]
+    right_eye_indices: [362, 385, 387, 263, 373, 380]
+    movement_threshold: 5
+    gaze_yaw_threshold: 0.06
+    gaze_pitch_up: 0.16
+    gaze_pitch_down: 0.55
+    consecutive_frames: 1
+  face_detection:
+    enabled: true
+  face:
+    detection_interval: 1
+    min_confidence: 0.75
+    absence_seconds: 1.5
+    startup_grace_seconds: 1.5
+  multi_face:
+    alert_threshold: 1
+  object_detection:
+    enabled: true
+  objects:
+    min_confidence: 0.25
+    max_fps: 15
+  mouth:
+    movement_threshold: 2
+
+models:
+  yolo_path: models/yolov8n.pt
+
+output:
+  reports_dir: reports
+  recordings_dir: recordings
+  screenshots_dir: logs/screenshots

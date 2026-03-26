@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title> Proctoring - Coding Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #333; min-height: 100vh; }
+        .header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 25px 0; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .header-content { max-width: 1600px; margin: 0 auto; padding: 0 20px; }
+        .header h1 { font-size: 32px; margin-bottom: 5px; display: flex; align-items: center; gap: 10px; }
+        .header .subtitle { font-size: 16px; opacity: 0.9; }
+        .container { max-width: 1600px; margin: 0 auto; padding: 20px; }
+        .layout { display: grid; grid-template-columns: 420px 1fr; gap: 20px; }
+        .panel { background: #fff; border-radius: 12px; padding: 25px; box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+        .question { margin-bottom: 20px; }
+        .question h3 { color: #1e3c72; margin-bottom: 15px; font-size: 22px; border-bottom: 3px solid #667eea; padding-bottom: 10px; }
+        .question p { line-height: 1.8; margin-bottom: 12px; }
+        .test-cases { margin-top: 20px; background: #f8f9fa; padding: 15px; border-radius: 8px; }
+        .test-cases h4 { color: #1e3c72; margin-bottom: 12px; }
+        .test-case { background: white; padding: 12px; margin-bottom: 10px; border-radius: 6px; border-left: 4px solid #667eea; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .test-case strong { color: #667eea; }
+        .controls { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+        select, button { padding: 12px 24px; border: none; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        select { background: #fff; color: #333; border: 2px solid #667eea; }
+        button { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); }
+        button:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+        textarea { width: 100%; height: 480px; background: #f8f9fa; color: #333; border: 2px solid #e0e0e0; border-radius: 8px; padding: 18px; font-family: 'Consolas', 'Monaco', monospace; font-size: 15px; resize: vertical; line-height: 1.6; }
+        textarea:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        .output { background: #f8f9fa; border: 2px solid #e0e0e0; border-radius: 8px; padding: 18px; min-height: 180px; font-family: 'Consolas', monospace; font-size: 14px; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
+        .output.error { color: #d32f2f; background: #ffebee; border-color: #ef5350; }
+        .output.success { color: #388e3c; background: #e8f5e9; border-color: #66bb6a; }
+        label { display: block; margin-bottom: 10px; color: #1e3c72; font-size: 13px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+        .status { padding: 10px 16px; border-radius: 20px; display: inline-block; margin-left: 10px; font-size: 13px; color: white; font-weight: 600; }
+        .status.success { background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); }
+        .status.error { background: linear-gradient(135deg, #f44336 0%, #e53935 100%); }
+        .status.running { background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .test-results { margin-top: 20px; }
+        .test-result { padding: 15px; margin-bottom: 10px; border-radius: 8px; border-left: 5px solid; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .test-result.passed { background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-color: #4caf50; }
+        .test-result.failed { background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%); border-color: #f44336; }
+        .test-result-header { font-weight: bold; margin-bottom: 8px; font-size: 15px; }
+        .test-result-details { font-size: 13px; color: #555; line-height: 1.6; }
+        .score { font-size: 24px; font-weight: bold; padding: 20px; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-radius: 10px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .proctor-window { position: fixed; top: 20px; right: 20px; width: 240px; background: white; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); overflow: hidden; z-index: 1000; }
+        .proctor-header { background: linear-gradient(135deg, #f44336 0%, #e53935 100%); color: white; padding: 8px 12px; font-weight: bold; font-size: 11px; display: flex; align-items: center; gap: 6px; }
+        .proctor-video { width: 100%; height: 180px; background: #000; }
+        .proctor-status { padding: 6px 12px; background: #f8f9fa; font-size: 10px; border-top: 1px solid #e0e0e0; }
+        .proctor-status.monitoring { color: #f44336; font-weight: 600; }
+
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(30, 60, 114, 0.95);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 2000; color: white; text-align: center;
+        }
+        .start-btn {
+            padding: 20px 40px; font-size: 24px; background: #4caf50; color: white;
+            border: none; border-radius: 50px; cursor: pointer; margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: transform 0.2s;
+        }
+        .start-btn:hover { transform: scale(1.05); }
+        .loading-text { margin-top: 15px; display: none; font-size: 14px; opacity: 0.8; }
+        @keyframes progress {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+    </style>
+</head>
+<body>
+    <div id="resultsOverlay" class="overlay" style="display:none; background: rgba(30, 60, 114, 0.98);">
+        <h1 id="overlayTitle">✅ EXAM COMPLETE</h1>
+        <p id="violationReason" style="font-size: 20px; font-weight: bold; margin: 15px 0; min-height: 24px;"></p>
+        <div style="background: white; color: black; padding: 30px; border-radius: 16px; width: 500px; margin: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.5);">
+            <h3 style="color: #1e3c72; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 20px;">Session Summary</h3>
+            <p id="summaryText" style="line-height: 1.6; color: #444;">Processing your session data...</p>
+            <div id="reportLocation" style="margin-top: 25px;">
+                <!-- Content injected by terminateTest -->
+            </div>
+        </div>
+    </div>
+
+    <div id="startOverlay" class="overlay">
+        <h1>🔒 Secure Examination Environment</h1>
+        <p style="font-size: 18px; margin: 20px 0; max-width: 600px; line-height: 1.6;">
+            This session is monitored for integrity. By starting the exam, you agree to enable your camera and microphone for automated proctoring.
+        </p>
+        <div style="text-align: left; background: rgba(255,255,255,0.1); padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+            <p>• Avoid looking away from the screen</p>
+            <p>• Ensure your face is clearly visible</p>
+            <p>• No forbidden objects (phones, books) are allowed</p>
+            <p>• No talking or background noise</p>
+        </div>
+        <button id="startExamBtn" onclick="initializeProctoring()" class="start-btn">🚀 START EXAM</button>
+        <p id="loadingText" class="loading-text">Starting AI engine, please wait...</p>
+    </div>
+
+    <!-- Proctor Window -->
+    <div class="proctor-window" style="display:none;" id="proctorWindow">
+        <div class="proctor-header">
+            🎥 Proctoring Active
+        </div>
+        <img src="/video" class="proctor-video" alt="Proctoring Feed">
+        <div class="proctor-status monitoring">
+            ⚠️ You are being monitored
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="header-content">
+            <h1>🎓 Proctoring system</h1>
+            <p class="subtitle">Coding Assessment Platform</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        
+        <div class="layout">
+            <div class="panel">
+                <div class="question">
+                    <h3>Problem: Fibonacci Series</h3>
+                    <p><strong>Description:</strong> Write a program that reads an integer N from input and prints the first N numbers of the Fibonacci series, separated by spaces.</p>
+                    <p><strong>Fibonacci Series:</strong> 0, 1, 1, 2, 3, 5, 8, 13, 21, ...</p>
+                    <p><strong>Formula:</strong> F(0) = 0, F(1) = 1, F(n) = F(n-1) + F(n-2)</p>
+                    
+                    <div class="test-cases">
+                        <h4>Test Cases:</h4>
+                        <div class="test-case">
+                            <strong>Test 1:</strong> Input: 5<br>
+                            Expected: 0 1 1 2 3
+                        </div>
+                        <div class="test-case">
+                            <strong>Test 2:</strong> Input: 8<br>
+                            Expected: 0 1 1 2 3 5 8 13
+                        </div>
+                        <div class="test-case">
+                            <strong>Test 3:</strong> Input: 1<br>
+                            Expected: 0
+                        </div>
+                        <div class="test-case">
+                            <strong>Test 4:</strong> Input: 10<br>
+                            Expected: 0 1 1 2 3 5 8 13 21 34
+                        </div>
+                        <div class="test-case">
+                            <strong>Test 5:</strong> Input: 3<br>
+                            Expected: 0 1 1
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <div class="controls">
+                    <select id="language">
+                        <option value="python">Python</option>
+                        <option value="java">Java</option>
+                    </select>
+                    <button onclick="runTests()" id="testBtn">🧪 Run All Tests</button>
+                    <span id="status"></span>
+                </div>
+                
+                <label>Code Editor</label>
+                <textarea id="code" placeholder="Write your code here...">n = int(input())
+a, b = 0, 1
+result = []
+for i in range(n):
+    result.append(str(a))
+    a, b = b, a + b
+print(' '.join(result))</textarea>
+                
+                <div id="testResults" class="test-results" style="display:none;">
+                    <div id="score" class="score"></div>
+                    <div id="results"></div>
+                </div>
+                
+                <label style="margin-top: 15px;">Output</label>
+                <div id="output" class="output">Click "Run All Tests" to validate your solution...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let testTerminated = false;
+        let isProctoringActive = false;
+
+        async function initializeProctoring() {
+            const btn = document.getElementById('startExamBtn');
+            const loading = document.getElementById('loadingText');
+            
+            btn.disabled = true;
+            btn.innerHTML = '🔄 Initializing...';
+            loading.style.display = 'block';
+
+            try {
+                // Clear and reload video feed to prevent blank/stale stream
+                const videoImg = document.querySelector('.proctor-video');
+                videoImg.src = '/video?t=' + Date.now();
+                
+                const response = await fetch('/start_proctoring');
+                const data = await response.json();
+                
+                if (data.status === 'started') {
+                    document.getElementById('startOverlay').style.display = 'none';
+                    document.getElementById('proctorWindow').style.display = 'block';
+                    isProctoringActive = true;
+                }
+            } catch (error) {
+                console.error('Initialization failed:', error);
+                alert('Failed to initialize proctoring. Please check if webcam is connected.');
+                btn.disabled = false;
+                btn.innerHTML = '🚀 START EXAM';
+                loading.style.display = 'none';
+            }
+        }
+
+        // Poll status every 800 ms.
+        // Only stop when testTerminated=true (set once the report file is confirmed ready).
+        // Do NOT stop on !isProctoringActive — the session can end while the backend is
+        // still generating the report, and we must keep polling until it appears.
+        const statusChecker = setInterval(async () => {
+            if (testTerminated) return;
+
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+
+                if (!data.status) return;
+
+                const isFinished = data.status.includes('TERMINATED') || data.status === 'COMPLETED';
+
+                if (isFinished) {
+                    // terminateTest sets testTerminated=true once reportPath is available,
+                    // which stops the interval on the next tick.
+                    terminateTest(data.status, data.report_generated);
+                } else if (data.status.includes('ERROR')) {
+                    isProctoringActive = false;
+                    testTerminated = true;
+                    clearInterval(statusChecker);
+                    alert('Proctoring error: ' + data.status);
+                    document.getElementById('startOverlay').style.display = 'flex';
+                    document.getElementById('proctorWindow').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Status check failed:', error);
+            }
+        }, 800);
+
+        function terminateTest(reason, reportPath) {
+            isProctoringActive = false;
+
+            const overlay = document.getElementById('resultsOverlay');
+            const alreadyShowing = overlay.style.display === 'flex';
+
+            // Only render the title/message block once — subsequent calls while waiting
+            // for the report should only update the report section, not flicker the overlay.
+            if (!alreadyShowing) {
+                document.getElementById('proctorWindow').style.display = 'none';
+                document.getElementById('startOverlay').style.display = 'none';
+                overlay.style.display = 'flex';
+
+                const overlayTitle  = document.getElementById('overlayTitle');
+                const summaryText   = document.getElementById('summaryText');
+                const violationReason = document.getElementById('violationReason');
+
+                if (reason === 'COMPLETED') {
+                    overlayTitle.textContent  = '✅ EXAM COMPLETED';
+                    overlay.style.background  = 'rgba(30, 60, 114, 0.98)';
+                    summaryText.textContent   = 'Your session has ended successfully. Thank you for your integrity.';
+                    violationReason.textContent = '';
+                } else {
+                    overlayTitle.textContent  = '⛔ EXAM TERMINATED';
+                    overlay.style.background  = 'rgba(211, 47, 47, 0.95)';
+                    summaryText.textContent   = 'Multiple policy violations were detected. Your session has been closed.';
+                    violationReason.textContent = reason.replace('TERMINATED: ', '').replace(/_/g, ' ');
+                }
+            }
+
+            const reportLoc = document.getElementById('reportLocation');
+            if (reportPath) {
+                // Report ready — show download button once, then stop polling.
+                if (reportLoc.querySelector('.report-btn')) return;
+
+                // Use a data attribute to hold the path — avoids injecting it into
+                // a JS string literal which would be an XSS vector.
+                const btn = document.createElement('button');
+                btn.className = 'start-btn report-btn';
+                btn.style.cssText = 'background:#2196F3; font-size:16px; padding:12px 24px; color:white; width:100%;';
+                btn.textContent = '📂 VIEW FULL REPORT';
+                btn.dataset.reportPath = reportPath;
+                btn.addEventListener('click', () => {
+                    window.open('/api/view_report?path=' + encodeURIComponent(btn.dataset.reportPath), '_blank');
+                });
+
+                const notice = document.createElement('p');
+                notice.style.cssText = 'margin-bottom:15px; color:#555;';
+                notice.textContent = '📄 Violation report has been generated.';
+
+                reportLoc.innerHTML = '';
+                reportLoc.appendChild(notice);
+                reportLoc.appendChild(btn);
+                testTerminated = true; // Finally stop polling
+            } else if (!alreadyShowing) {
+                // Spinner is only injected on the first call; subsequent polls while
+                // the backend generates the report leave it untouched.
+                reportLoc.innerHTML = `
+                    <div style="padding: 20px; text-align: center;">
+                        <p style="color: #666;">🔄 Generating final violation report...</p>
+                        <div style="margin-top: 15px; width: 100%; height: 4px; background: #eee; border-radius: 2px; overflow: hidden;">
+                            <div style="width: 50%; height: 100%; background: #2196F3; animation: progress 1.5s infinite ease-in-out;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        const testCases = [
+            { input: '5', expected: '0 1 1 2 3' },
+            { input: '8', expected: '0 1 1 2 3 5 8 13' },
+            { input: '1', expected: '0' },
+            { input: '10', expected: '0 1 1 2 3 5 8 13 21 34' },
+            { input: '3', expected: '0 1 1' }
+        ];
+
+        const codeTemplates = {
+            python: `n = int(input())
+a, b = 0, 1
+result = []
+for i in range(n):
+    result.append(str(a))
+    a, b = b, a + b
+print(' '.join(result))`,
+            java: `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        
+        long a = 0, b = 1;
+        StringBuilder result = new StringBuilder();
+        
+        for (int i = 0; i < n; i++) {
+            result.append(a);
+            if (i < n - 1) result.append(" ");
+            long temp = a + b;
+            a = b;
+            b = temp;
+        }
+        
+        System.out.println(result.toString());
+    }
+}`
+        };
+
+        document.getElementById('language').addEventListener('change', function() {
+            document.getElementById('code').value = codeTemplates[this.value];
+        });
+
+        async function runTests() {
+            if (testTerminated) {
+                alert('Test has been terminated. You cannot submit code.');
+                return;
+            }
+
+            const code = document.getElementById('code').value;
+            const language = document.getElementById('language').value;
+            const outputDiv = document.getElementById('output');
+            const statusSpan = document.getElementById('status');
+            const testBtn = document.getElementById('testBtn');
+            const testResults = document.getElementById('testResults');
+            const resultsDiv = document.getElementById('results');
+            const scoreDiv = document.getElementById('score');
+
+            testBtn.disabled = true;
+            statusSpan.innerHTML = '<span class="status running">Testing...</span>';
+            outputDiv.textContent = 'Running test cases...';
+            outputDiv.className = 'output';
+            testResults.style.display = 'none';
+
+            try {
+                const response = await fetch('/compile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code, language, test_cases: testCases })
+                });
+
+                const result = await response.json();
+
+                if (result.test_results) {
+                    const passed = result.passed;
+                    const total = result.total;
+                    
+                    scoreDiv.innerHTML = `Score: ${passed}/${total} Tests Passed`;
+                    scoreDiv.style.color = passed === total ? '#2e7d32' : '#f57c00';
+                    
+                    const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+                    resultsDiv.innerHTML = result.test_results.map(tr => `
+                        <div class="test-result ${tr.passed ? 'passed' : 'failed'}">
+                            <div class="test-result-header">
+                                ${tr.passed ? '✅' : '❌'} Test Case ${tr.test_case}
+                            </div>
+                            <div class="test-result-details">
+                                <strong>Input:</strong> ${esc(String(tr.input))}<br>
+                                <strong>Expected:</strong> ${esc(String(tr.expected))}<br>
+                                <strong>Got:</strong> ${esc(tr.output || '(no output)')}
+                                ${tr.error ? '<br><strong>Error:</strong> ' + esc(String(tr.error)) : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    testResults.style.display = 'block';
+                    outputDiv.textContent = `Test Results: ${passed}/${total} passed`;
+                    outputDiv.className = passed === total ? 'output success' : 'output error';
+                    statusSpan.innerHTML = `<span class="status ${passed === total ? 'success' : 'error'}">${passed}/${total}</span>`;
+                } else {
+                    outputDiv.textContent = result.error || 'Unknown error';
+                    outputDiv.className = 'output error';
+                    statusSpan.innerHTML = '<span class="status error">Failed</span>';
+                }
+            } catch (error) {
+                outputDiv.textContent = 'Error: ' + error.message;
+                outputDiv.className = 'output error';
+                statusSpan.innerHTML = '<span class="status error">Failed</span>';
+            } finally {
+                testBtn.disabled = false;
+            }
+        }
+
+        // Keyboard shortcut: Ctrl+Enter to run tests
+        document.getElementById('code').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                runTests();
+            }
+        });
+    </script>
+</body>
+</html>
